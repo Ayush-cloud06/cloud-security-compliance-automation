@@ -1,5 +1,5 @@
 -e .
 moto[iam,s3,s3control,ec2,sts]==5.2.7
 pytest==8.3.4
-pytest-cov==6.0.0
+pytest-cov==7.1.0
 ruff==0.8.4
