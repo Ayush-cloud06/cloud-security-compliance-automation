@@ -1,0 +1,269 @@
+[
+  {
+    "control_id": "IAM.ROOT_MFA",
+    "resource": "root",
+    "status": "FAIL",
+    "message": "Root user has no MFA device",
+    "evidence": {},
+    "checked_at": "2026-12-28T01:43:28+00:00",
+    "severity": "HIGH",
+    "title": "Root user has MFA enabled",
+    "iso27001": [
+      "A.8.2",
+      "A.8.5"
+    ],
+    "mode": "detect",
+    "recommendation": "Enable a hardware or virtual MFA device on the root user."
+  },
+  {
+    "control_id": "IAM.ROOT_ACCESS_KEYS",
+    "resource": "root",
+    "status": "PASS",
+    "message": "Root user has no access keys",
+    "evidence": {
+      "access_keys_present": 0
+    },
+    "checked_at": "2026-12-28T01:43:28+00:00",
+    "severity": "HIGH",
+    "title": "Root user has no access keys",
+    "iso27001": [
+      "A.8.2",
+      "A.5.17"
+    ],
+    "mode": "detect",
+    "recommendation": ""
+  },
+  {
+    "control_id": "IAM.CONSOLE_MFA",
+    "resource": "example-admin",
+    "status": "FAIL",
+    "message": "Console access without MFA",
+    "evidence": {
+      "mfa_devices": 0
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "HIGH",
+    "title": "Console users have MFA",
+    "iso27001": [
+      "A.8.5"
+    ],
+    "mode": "detect",
+    "recommendation": "Require MFA for the user, or remove the console password if it is not needed."
+  },
+  {
+    "control_id": "IAM.KEY_ROTATION",
+    "resource": "example-ci/****ZCQB",
+    "status": "PASS",
+    "message": "Active key is 0 days old (limit 90)",
+    "evidence": {
+      "age_days": 0,
+      "created": "2026-12-28T01:43:28.948424+00:00"
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "MEDIUM",
+    "title": "Active access keys are younger than 90 days",
+    "iso27001": [
+      "A.5.17"
+    ],
+    "mode": "suggest",
+    "recommendation": ""
+  },
+  {
+    "control_id": "IAM.KEY_EXPIRED",
+    "resource": "example-ci/****ZCQB",
+    "status": "PASS",
+    "message": "Active key is 0 days old (limit 180)",
+    "evidence": {
+      "age_days": 0,
+      "created": "2026-12-28T01:43:28.948424+00:00"
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "HIGH",
+    "title": "No active access key is older than 180 days",
+    "iso27001": [
+      "A.5.17",
+      "A.8.5"
+    ],
+    "mode": "remediate",
+    "recommendation": ""
+  },
+  {
+    "control_id": "S3.PUBLIC_ACCESS_BLOCK",
+    "resource": "example-app-data",
+    "status": "PASS",
+    "message": "All four settings enabled",
+    "evidence": {
+      "bucket": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      },
+      "account": {}
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "HIGH",
+    "title": "Buckets are covered by a full public access block",
+    "iso27001": [
+      "A.8.3",
+      "A.8.12"
+    ],
+    "mode": "suggest",
+    "recommendation": ""
+  },
+  {
+    "control_id": "S3.PUBLIC_ACL",
+    "resource": "example-app-data",
+    "status": "PASS",
+    "message": "No public ACL grants",
+    "evidence": {
+      "public_permissions": []
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "HIGH",
+    "title": "Bucket ACLs grant nothing to public groups",
+    "iso27001": [
+      "A.8.3",
+      "A.8.12"
+    ],
+    "mode": "suggest",
+    "recommendation": ""
+  },
+  {
+    "control_id": "S3.ENCRYPTION",
+    "resource": "example-app-data",
+    "status": "PASS",
+    "message": "Default encryption aws:kms",
+    "evidence": {
+      "algorithm": "aws:kms"
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "MEDIUM",
+    "title": "Buckets have default encryption configured",
+    "iso27001": [
+      "A.8.24"
+    ],
+    "mode": "suggest",
+    "recommendation": ""
+  },
+  {
+    "control_id": "S3.TLS_ONLY",
+    "resource": "example-app-data",
+    "status": "FAIL",
+    "message": "No policy statement denies non-TLS requests",
+    "evidence": {},
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "MEDIUM",
+    "title": "Bucket policies deny requests without TLS",
+    "iso27001": [
+      "A.8.24",
+      "A.8.20"
+    ],
+    "mode": "suggest",
+    "recommendation": "Add a Deny statement for all principals when aws:SecureTransport is false."
+  },
+  {
+    "control_id": "S3.VERSIONING",
+    "resource": "example-app-data",
+    "status": "PASS",
+    "message": "Versioning is Enabled",
+    "evidence": {
+      "status": "Enabled"
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "LOW",
+    "title": "Buckets keep object versions",
+    "iso27001": [
+      "A.8.13"
+    ],
+    "mode": "suggest",
+    "recommendation": ""
+  },
+  {
+    "control_id": "S3.PUBLIC_ACCESS_BLOCK",
+    "resource": "example-public-uploads",
+    "status": "FAIL",
+    "message": "Public access block settings off: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets",
+    "evidence": {
+      "bucket": {},
+      "account": {}
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "HIGH",
+    "title": "Buckets are covered by a full public access block",
+    "iso27001": [
+      "A.8.3",
+      "A.8.12"
+    ],
+    "mode": "suggest",
+    "recommendation": "Enable all four public access block settings on the bucket or the account."
+  },
+  {
+    "control_id": "S3.PUBLIC_ACL",
+    "resource": "example-public-uploads",
+    "status": "FAIL",
+    "message": "ACL grants READ to a public group",
+    "evidence": {
+      "public_permissions": [
+        "READ"
+      ]
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "HIGH",
+    "title": "Bucket ACLs grant nothing to public groups",
+    "iso27001": [
+      "A.8.3",
+      "A.8.12"
+    ],
+    "mode": "suggest",
+    "recommendation": "Remove AllUsers and AuthenticatedUsers grants and set object ownership to BucketOwnerEnforced."
+  },
+  {
+    "control_id": "S3.ENCRYPTION",
+    "resource": "example-public-uploads",
+    "status": "FAIL",
+    "message": "No default encryption configured",
+    "evidence": {},
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "MEDIUM",
+    "title": "Buckets have default encryption configured",
+    "iso27001": [
+      "A.8.24"
+    ],
+    "mode": "suggest",
+    "recommendation": "Configure SSE-KMS with a customer-managed key where key control matters, SSE-S3 otherwise."
+  },
+  {
+    "control_id": "S3.TLS_ONLY",
+    "resource": "example-public-uploads",
+    "status": "FAIL",
+    "message": "No policy statement denies non-TLS requests",
+    "evidence": {},
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "MEDIUM",
+    "title": "Bucket policies deny requests without TLS",
+    "iso27001": [
+      "A.8.24",
+      "A.8.20"
+    ],
+    "mode": "suggest",
+    "recommendation": "Add a Deny statement for all principals when aws:SecureTransport is false."
+  },
+  {
+    "control_id": "S3.VERSIONING",
+    "resource": "example-public-uploads",
+    "status": "FAIL",
+    "message": "Versioning is Disabled",
+    "evidence": {
+      "status": "Disabled"
+    },
+    "checked_at": "2026-12-28T01:43:29+00:00",
+    "severity": "LOW",
+    "title": "Buckets keep object versions",
+    "iso27001": [
+      "A.8.13"
+    ],
+    "mode": "suggest",
+    "recommendation": "Enable versioning, with a lifecycle rule to expire old versions."
+  }
+]

@@ -1,0 +1,16 @@
+control_id,severity,status,resource,message,iso27001,checked_at
+IAM.ROOT_MFA,HIGH,FAIL,root,Root user has no MFA device,A.8.2 A.8.5,2026-12-28T01:43:28+00:00
+IAM.ROOT_ACCESS_KEYS,HIGH,PASS,root,Root user has no access keys,A.8.2 A.5.17,2026-12-28T01:43:28+00:00
+IAM.CONSOLE_MFA,HIGH,FAIL,example-admin,Console access without MFA,A.8.5,2026-12-28T01:43:29+00:00
+IAM.KEY_ROTATION,MEDIUM,PASS,example-ci/****ZCQB,Active key is 0 days old (limit 90),A.5.17,2026-12-28T01:43:29+00:00
+IAM.KEY_EXPIRED,HIGH,PASS,example-ci/****ZCQB,Active key is 0 days old (limit 180),A.5.17 A.8.5,2026-12-28T01:43:29+00:00
+S3.PUBLIC_ACCESS_BLOCK,HIGH,PASS,example-app-data,All four settings enabled,A.8.3 A.8.12,2026-12-28T01:43:29+00:00
+S3.PUBLIC_ACL,HIGH,PASS,example-app-data,No public ACL grants,A.8.3 A.8.12,2026-12-28T01:43:29+00:00
+S3.ENCRYPTION,MEDIUM,PASS,example-app-data,Default encryption aws:kms,A.8.24,2026-12-28T01:43:29+00:00
+S3.TLS_ONLY,MEDIUM,FAIL,example-app-data,No policy statement denies non-TLS requests,A.8.24 A.8.20,2026-12-28T01:43:29+00:00
+S3.VERSIONING,LOW,PASS,example-app-data,Versioning is Enabled,A.8.13,2026-12-28T01:43:29+00:00
+S3.PUBLIC_ACCESS_BLOCK,HIGH,FAIL,example-public-uploads,"Public access block settings off: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets",A.8.3 A.8.12,2026-12-28T01:43:29+00:00
+S3.PUBLIC_ACL,HIGH,FAIL,example-public-uploads,ACL grants READ to a public group,A.8.3 A.8.12,2026-12-28T01:43:29+00:00
+S3.ENCRYPTION,MEDIUM,FAIL,example-public-uploads,No default encryption configured,A.8.24,2026-12-28T01:43:29+00:00
+S3.TLS_ONLY,MEDIUM,FAIL,example-public-uploads,No policy statement denies non-TLS requests,A.8.24 A.8.20,2026-12-28T01:43:29+00:00
+S3.VERSIONING,LOW,FAIL,example-public-uploads,Versioning is Disabled,A.8.13,2026-12-28T01:43:29+00:00

@@ -1,0 +1,41 @@
+{
+  "collected_at": "2026-12-28T01:43:29+00:00",
+  "buckets": [
+    {
+      "name": "example-app-data",
+      "public_access_block": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      },
+      "acl_public": false
+    },
+    {
+      "name": "example-public-uploads",
+      "public_access_block": null,
+      "acl_public": true
+    }
+  ],
+  "instances": [],
+  "iam_users": [
+    {
+      "name": "example-admin",
+      "console_access": true,
+      "mfa_enabled": false,
+      "access_keys": []
+    },
+    {
+      "name": "example-ci",
+      "console_access": false,
+      "mfa_enabled": false,
+      "access_keys": [
+        {
+          "key_suffix": "ZCQB",
+          "age_days": 0,
+          "active": true
+        }
+      ]
+    }
+  ]
+}

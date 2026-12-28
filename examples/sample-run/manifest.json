@@ -1,0 +1,27 @@
+{
+  "tool": "csca",
+  "version": "2.0.0",
+  "account": "********9012",
+  "region": "eu-central-1",
+  "services": [
+    "iam",
+    "s3"
+  ],
+  "started_at": "2026-12-28T01:43:28+00:00",
+  "finished_at": "2026-12-28T01:43:29+00:00",
+  "decision": "fail",
+  "counts": {
+    "evaluated": 15,
+    "failed": {
+      "HIGH": 4,
+      "MEDIUM": 3,
+      "LOW": 1
+    },
+    "errors": 0
+  },
+  "files": {
+    "findings.json": "e258f9c7b4d0b5a8d5cc6abe113c7ef2cc08e82a944384560ecd2aada440a205",
+    "findings.csv": "846ca70300588585f629c06ea57da82bbddd4d124fd9071acdd70a02a0ee2c64",
+    "summary.md": "14dc1823fe6a233d6407c5a17fcfe9fee26b542413ecafb1fac062dc212f8312"
+  }
+}

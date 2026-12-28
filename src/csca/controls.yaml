@@ -1,0 +1,65 @@
+# One entry per control the audit evaluates. The severity here, not the check code,
+# decides how a FAIL counts. iso27001 = ISO/IEC 27001:2022 Annex A references.
+# mode: detect (report only), suggest (report with a recommendation),
+#       remediate (an explicit, allow-listed remediation command exists).
+controls:
+  IAM.ROOT_MFA:
+    title: Root user has MFA enabled
+    severity: HIGH
+    iso27001: [A.8.2, A.8.5]
+    mode: detect
+    recommendation: Enable a hardware or virtual MFA device on the root user.
+  IAM.ROOT_ACCESS_KEYS:
+    title: Root user has no access keys
+    severity: HIGH
+    iso27001: [A.8.2, A.5.17]
+    mode: detect
+    recommendation: Sign in as root and delete the access keys; use roles instead.
+  IAM.CONSOLE_MFA:
+    title: Console users have MFA
+    severity: HIGH
+    iso27001: [A.8.5]
+    mode: detect
+    recommendation: Require MFA for the user, or remove the console password if it is not needed.
+  IAM.KEY_ROTATION:
+    title: Active access keys are younger than 90 days
+    severity: MEDIUM
+    iso27001: [A.5.17]
+    mode: suggest
+    recommendation: Create a new key, move workloads to it, then deactivate the old one.
+  IAM.KEY_EXPIRED:
+    title: No active access key is older than 180 days
+    severity: HIGH
+    iso27001: [A.5.17, A.8.5]
+    mode: remediate
+    recommendation: Deactivate the key (csca remediate iam-keys) after confirming nothing still uses it.
+  S3.PUBLIC_ACCESS_BLOCK:
+    title: Buckets are covered by a full public access block
+    severity: HIGH
+    iso27001: [A.8.3, A.8.12]
+    mode: suggest
+    recommendation: Enable all four public access block settings on the bucket or the account.
+  S3.PUBLIC_ACL:
+    title: Bucket ACLs grant nothing to public groups
+    severity: HIGH
+    iso27001: [A.8.3, A.8.12]
+    mode: suggest
+    recommendation: Remove AllUsers and AuthenticatedUsers grants and set object ownership to BucketOwnerEnforced.
+  S3.ENCRYPTION:
+    title: Buckets have default encryption configured
+    severity: MEDIUM
+    iso27001: [A.8.24]
+    mode: suggest
+    recommendation: Configure SSE-KMS with a customer-managed key where key control matters, SSE-S3 otherwise.
+  S3.TLS_ONLY:
+    title: Bucket policies deny requests without TLS
+    severity: MEDIUM
+    iso27001: [A.8.24, A.8.20]
+    mode: suggest
+    recommendation: Add a Deny statement for all principals when aws:SecureTransport is false.
+  S3.VERSIONING:
+    title: Buckets keep object versions
+    severity: LOW
+    iso27001: [A.8.13]
+    mode: suggest
+    recommendation: Enable versioning, with a lifecycle rule to expire old versions.

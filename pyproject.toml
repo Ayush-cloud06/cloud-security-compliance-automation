@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "csca"
+version = "2.0.0"
+description = "AWS IAM and S3 security audits mapped to ISO/IEC 27001:2022, with evidence output"
+requires-python = ">=3.11"
+dependencies = ["boto3>=1.34", "PyYAML>=6.0"]
+
+[project.scripts]
+csca = "csca.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+csca = ["controls.yaml"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=csca --cov-report=term-missing --cov-fail-under=90"
