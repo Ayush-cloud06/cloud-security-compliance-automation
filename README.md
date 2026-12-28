@@ -16,6 +16,8 @@ A Python (boto3) tool that audits an AWS account's IAM and S3 configuration agai
 
 A complete run against a synthetic account is in [`examples/sample-run/`](examples/sample-run/).
 
+**Scope: placeholder data by design.** Everything in this repository runs against moto, an AWS emulator, with an invented account, users and buckets. No real AWS account is scanned. The same commands work against any account the caller has credentials for.
+
 ## 2. Usage
 
 ```bash
@@ -52,16 +54,16 @@ The controls, decision rules, remediation design and evidence files are describe
 ## 4. Capability status
 
 - **Implemented** = runs in CI, and a test shows it doing the real thing.
+- **Simulated** = runs against placeholder data on purpose (the moto emulator), and says so.
 - **Planned** = designed or written down only.
 
 | Capability | Status | Evidence |
 |---|---|---|
-| IAM and S3 checks, with pagination and per-resource error handling | ✅ Implemented, tested against moto | `src/csca/checks/`, `tests/` |
+| IAM and S3 checks, with pagination and per-resource error handling | ✅ Implemented; 🎭 exercised against moto only | `src/csca/checks/`, `tests/` |
 | Control catalogue with ISO/IEC 27001:2022 references, validated by tests | ✅ Implemented | `controls.yaml`, `tests/test_models.py` |
 | Evidence files and SHA-256 manifest | ✅ Implemented | `evidence.py`, `tests/test_cli_evidence.py` |
-| Allow-listed, reversible key deactivation | ✅ Implemented, tested against moto | `remediation.py` |
+| Allow-listed, reversible key deactivation | ✅ Implemented; 🎭 exercised against moto only | `remediation.py` |
 | Inventory for Cloud Policy Engine | ✅ Implemented; checked locally against the engine's runtime rules, not in CI | `inventory.py`, `examples/sample-run/inventory.json` |
-| Run against a real account | 📐 Not part of CI. The first version of these scripts ran against a personal account in December 2025; this version has only run against moto so far | — |
 | Multi-account scanning through AWS Organizations | 📐 Planned | — |
 | EC2, KMS and CloudTrail checks | 📐 Planned | — |
 
@@ -99,4 +101,4 @@ python scripts/sample_run.py    # regenerates examples/sample-run/
 
 ## History
 
-The first version (December 2025) was a set of standalone scripts that ran at import time, wrote to fixed paths and had no tests. The MFA check in the remediation script sat inside the wrong branch and never ran, and the key remediation relied on a demo flag and one hard-coded key. This version keeps the same purpose and the same IAM and S3 controls, and turns them into a tested package with evidence output. The earlier reports from a personal account were removed in favour of the synthetic sample run.
+The first version (December 2025) was a set of standalone scripts that ran at import time, wrote to fixed paths and had no tests. The MFA check in the remediation script sat inside the wrong branch and never ran, and the key remediation relied on a demo flag and one hard-coded key. This version keeps the same purpose and the same IAM and S3 controls, and turns them into a tested package with evidence output. The earlier sample reports were replaced by the synthetic sample run.
