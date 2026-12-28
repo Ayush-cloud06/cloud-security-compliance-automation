@@ -102,3 +102,13 @@ python scripts/sample_run.py    # regenerates examples/sample-run/
 ## History
 
 The first version (December 2025) was a set of standalone scripts that ran at import time, wrote to fixed paths and had no tests. The MFA check in the remediation script sat inside the wrong branch and never ran, and the key remediation relied on a demo flag and one hard-coded key. This version keeps the same purpose and the same IAM and S3 controls, and turns them into a tested package with evidence output. The earlier sample reports were replaced by the synthetic sample run.
+
+## About
+
+Built by [Ayush Kumar Yadav](https://github.com/Ayush-cloud06) ([ayushcloud.dev](https://www.ayushcloud.dev/)). I design the controls, write the requirements and tests, and review every change; AI coding agents help with the implementation. More in [How I build](https://github.com/Ayush-cloud06#how-i-build).
+
+Related: [Cloud Policy Engine](https://github.com/Ayush-cloud06/Cloud-Policy-Engine) (before deploy) · [AWS Automated Remediation Guardrails](https://github.com/Ayush-cloud06/aws-automated-remediation-guardrails) (after a finding) · [Ayka compliance gate](https://github.com/Ayush-cloud06/Ayka-Secure-Technologies-GmbH) · [Cloud Platform Control Plane](https://github.com/Ayush-cloud06/cloud-platform-control-plane)
+
+## License
+
+[Apache 2.0](LICENSE)
