@@ -48,7 +48,8 @@ def test_inventory_matches_policy_engine_schema(session):
     make_bucket(s3, "bare")
     ec2 = session.client("ec2")
     ami = ec2.describe_images()["Images"][0]["ImageId"]
-    ec2.run_instances(ImageId=ami, MinCount=1, MaxCount=1, MetadataOptions={"HttpTokens": "required"})
+    instance = ec2.run_instances(ImageId=ami, MinCount=1, MaxCount=1)["Instances"][0]["InstanceId"]
+    ec2.modify_instance_metadata_options(InstanceId=instance, HttpTokens="required")
     iam = session.client("iam")
     iam.create_user(UserName="alice")
     iam.create_login_profile(UserName="alice", Password="Example-Passw0rd!")
