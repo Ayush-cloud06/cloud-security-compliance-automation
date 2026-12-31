@@ -36,6 +36,9 @@ def account_id(session) -> str | None:
 def cmd_audit(args, session) -> int:
     services = [s.strip() for s in args.services.split(",") if s.strip()]
     unknown = set(services) - set(SERVICES)
+    if not services:
+        print("error: select at least one service", file=sys.stderr)
+        return 3
     if unknown:
         print(f"error: unknown service(s): {', '.join(sorted(unknown))}", file=sys.stderr)
         return 3
@@ -89,6 +92,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--region", help="AWS region")
     sub = p.add_subparsers(dest="command", required=True)
 
+    v = sub.add_parser("verify", help="verify a saved audit offline")
+    v.add_argument("directory", type=Path)
+
     a = sub.add_parser("audit", help="evaluate controls and write evidence")
     a.add_argument("--services", default=",".join(SERVICES), help="comma-separated: iam,s3")
     a.add_argument("--out", default="output", help="evidence directory")
@@ -109,6 +115,14 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if args.command == "verify":
+        try:
+            result = evidence.verify_run(args.directory)
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            print(f"verification failed: {exc}", file=sys.stderr)
+            return 3
+        print(f"Evidence verified. Audit decision: {result}")
+        return 0
     try:
         session = boto3.Session(profile_name=args.profile, region_name=args.region)
         return args.func(args, session)
