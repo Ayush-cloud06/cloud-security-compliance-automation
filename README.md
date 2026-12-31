@@ -2,15 +2,15 @@
 
 [![CI](https://github.com/Ayush-cloud06/cloud-security-compliance-automation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ayush-cloud06/cloud-security-compliance-automation/actions/workflows/ci.yml)
 
-A Python (boto3) tool that audits an AWS account's IAM and S3 configuration against ten controls, maps every result to **ISO/IEC 27001:2022 Annex A**, writes audit evidence with checksums, and offers one allow-listed, reversible remediation. It is the runtime half of a pair: [Cloud Policy Engine](https://github.com/Ayush-cloud06/Cloud-Policy-Engine) checks Terraform before deployment, and this tool checks what is actually running.
+A Python (boto3) tool that audits an AWS account's IAM and S3 configuration with ten technical checks mapped to **eight ISO/IEC 27001:2022 Annex A controls**, writes audit evidence with checksums, and offers one allow-listed, reversible remediation. It is the runtime half of a pair: [Cloud Policy Engine](https://github.com/Ayush-cloud06/Cloud-Policy-Engine) checks Terraform before deployment, and this tool checks what is actually running.
 
 ## 1. What it shows
 
 | | |
 |---|---|
 | Controls | 10 (5 IAM, 5 S3), defined once in [`controls.yaml`](src/csca/controls.yaml) with severity, Annex A references and mode |
-| Tests | 46 against an emulated AWS account (moto), coverage at least 90% enforced in CI (96% locally) |
-| Evidence | findings as JSON and CSV, a Markdown summary, a manifest with SHA-256 of every file |
+| Tests | 59 tests including emulated AWS (moto) and offline evidence verification, coverage at least 90% enforced in CI (96% locally) |
+| Evidence | findings as JSON and CSV, a Markdown summary, a manifest covering the three audit files and an offline verifier |
 | Remediation | deactivate expired access keys: dry run unless `--enforce`, allow-listed users only, reversible |
 | Integration | `csca inventory` writes the input format of Cloud Policy Engine's runtime rules |
 
@@ -22,6 +22,7 @@ A complete run against a synthetic account is in [`examples/sample-run/`](exampl
 
 ```bash
 pip install .
+csca verify examples/sample-run             # offline, exits 0 for intact evidence even if the audit failed
 csca audit --out output/                    # all controls; exit 0 pass, 1 fail, 2 warn, 3 error
 csca audit --services s3 --out output/s3    # one service
 csca remediate iam-keys --allow-user ci-deployer             # dry run: shows what would change
@@ -75,13 +76,19 @@ The controls, decision rules, remediation design and evidence files are describe
 pip install -r requirements-dev.txt
 ruff check src tests scripts
 pytest -q                       # runs against moto, no AWS account needed
-python scripts/sample_run.py    # regenerates examples/sample-run/
+python scripts/sample_run.py --out output/sample
+csca verify output/sample
+
+# Optional integration test with OPA on PATH and a sibling checkout
+python scripts/check_policy_engine.py ../Cloud-Policy-Engine
 ```
+
+The synthetic run checks 15 results, including the exact eight expected failures. The integration test checks the exported inventory against three overlapping runtime rules. It requires a failing policy decision for the expected user and bucket. The audit also checks root MFA, which this inventory does not include.
 
 ## 6. Known limitations
 
 - moto emulates AWS; it does not apply AWS's default SSE-S3 encryption, so a bare bucket fails `S3.ENCRYPTION` in tests but passes in a real account.
-- `S3.TLS_ONLY` looks for an explicit Deny on `aws:SecureTransport = false` for all principals; other equivalent policy shapes are not recognised.
+- `S3.TLS_ONLY` requires an explicit Deny for all principals and S3 actions covering the bucket and its objects. It accepts separate statements with only the transport condition. Equivalent policies outside this subset may fail the check.
 - `IAM.CONSOLE_MFA` checks that a device is attached, not that the user is forced to use it for every action.
 - One account and one region per run.
 

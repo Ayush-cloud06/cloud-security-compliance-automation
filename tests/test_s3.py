@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock
 
+import pytest
 from botocore.exceptions import ClientError
 from conftest import make_bucket
 
@@ -62,13 +63,38 @@ def test_partial_block_names_missing_settings(session):
     assert finding.status == "FAIL" and "IgnorePublicAcls" in finding.message
 
 
-def test_tls_policy_detection():
-    cond = {"Bool": {"aws:SecureTransport": "false"}}
-    deny = {"Statement": [{"Effect": "Deny", "Principal": "*", "Condition": cond}]}
-    allow = {"Statement": [{"Effect": "Allow", "Principal": "*", "Condition": cond}]}
-    assert s3checks.denies_insecure_transport(deny)
-    assert not s3checks.denies_insecure_transport(allow)
-    assert not s3checks.denies_insecure_transport({})
+ARN = "arn:aws:s3:::demo"
+DENY = {"Effect": "Deny", "Principal": "*", "Action": "s3:*", "Resource": [ARN, ARN + "/*"],
+        "Condition": {"Bool": {"aws:SecureTransport": "false"}}}
+
+
+@pytest.mark.parametrize("override", [
+    {"Action": "s3:GetObject", "Resource": ARN + "/one"}, {"Action": ["s3:GetObject"]},
+    {"Resource": ARN}, {"Resource": ARN + "/*"}, {"Resource": "arn:aws:s3:::other"},
+    {"Effect": "Allow"}, {"Principal": {"AWS": "some-role"}},
+    {"Condition": {**DENY["Condition"], "IpAddress": {"aws:SourceIp": "192.0.2.0/24"}}},
+    {"Condition": {"Bool": {"aws:SecureTransport": "false", "aws:PrincipalIsAWSService": "false"}}},
+])
+def test_partial_tls_denies_cannot_pass(override):
+    assert not s3checks.denies_insecure_transport({"Statement": [{**DENY, **override}]}, ARN)
+
+
+def test_tls_single_and_split_statements():
+    assert s3checks.denies_insecure_transport({"Statement": DENY}, ARN)
+    split = [{**DENY, "Action": ["s3:*"], "Resource": r} for r in DENY["Resource"]]
+    assert s3checks.denies_insecure_transport({"Statement": split}, ARN)
+
+
+def test_account_lookup_distinguishes_absent_from_unreadable(session):
+    client = session.client("s3")
+    make_bucket(client, "bare")
+    make_bucket(client, "covered", secure=True)
+    control = MagicMock()
+    for code, expected in [("NoSuchPublicAccessBlockConfiguration", "FAIL"), ("AccessDenied", "ERROR")]:
+        control.get_public_access_block.side_effect = ClientError({"Error": {"Code": code}}, "GetPublicAccessBlock")
+        account = s3checks.account_block(control, "123456789012")
+        assert s3checks.check_public_access_block(client, "bare", account).status == expected
+        assert s3checks.check_public_access_block(client, "covered", account).status == "PASS"
 
 
 def test_missing_encryption_config_fails():
@@ -92,3 +118,17 @@ def test_list_buckets_follows_continuation_tokens():
         {"Buckets": [{"Name": "b"}]},
     ]
     assert list(s3checks.buckets(client)) == ["a", "b"]
+
+
+def test_inventory_never_converts_denied_reads_to_safe_defaults():
+    from csca import inventory
+
+    denied = ClientError({"Error": {"Code": "AccessDenied"}}, "Read")
+    client = MagicMock()
+    client.get_public_access_block.side_effect = denied
+    with pytest.raises(ClientError):
+        inventory.bucket_entry(client, "demo")
+    client.get_paginator.return_value.paginate.return_value = [{"Users": [{"UserName": "demo"}]}]
+    client.get_login_profile.side_effect = denied
+    with pytest.raises(ClientError):
+        inventory.user_entries(client, None)

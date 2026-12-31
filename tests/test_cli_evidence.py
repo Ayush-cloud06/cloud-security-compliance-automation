@@ -54,3 +54,35 @@ def test_inventory_command(session, tmp_path):
     out = tmp_path / "inventory.json"
     assert run(["inventory", "--out", str(out)], session) == 0
     assert set(json.loads(out.read_text())) >= {"buckets", "instances", "iam_users"}
+
+
+def test_empty_service_selection_cannot_pass(session, tmp_path):
+    assert run(["audit", "--services", " , ", "--out", str(tmp_path)], session) == 3
+    assert not (tmp_path / "manifest.json").exists()
+
+
+def test_offline_verify_rejects_inconsistent_reports(tmp_path, capsys):
+    from csca import evidence
+    from csca.models import FAIL, Finding
+
+    with patch("csca.cli.boto3.Session", side_effect=AssertionError("offline only")):
+        verify = ["verify", str(tmp_path)]
+        assert cli.main(verify) == 3
+        manifest = evidence.write_run(tmp_path, [Finding("IAM.ROOT_MFA", "root", FAIL, "missing")], {})
+        assert cli.main(verify) == 0
+        assert "Audit decision: fail" in capsys.readouterr().out
+        path = tmp_path / "manifest.json"
+        for change in ({"decision": "pass"}, {"counts": {}}, {"files": {}}):
+            path.write_text(json.dumps({**manifest, **change}))
+            assert cli.main(verify) == 3
+        for name in manifest["files"]:
+            path.write_text(json.dumps(manifest))
+            file = tmp_path / name
+            original = file.read_bytes()
+            changed = original.replace(b"missing", b"modified")
+            file.write_bytes(changed)
+            assert cli.main(verify) == 3
+            files = {**manifest["files"], name: hashlib.sha256(changed).hexdigest()}
+            path.write_text(json.dumps({**manifest, "files": files}))
+            assert cli.main(verify) == 3
+            file.write_bytes(original)

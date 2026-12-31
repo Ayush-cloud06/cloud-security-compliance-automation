@@ -4,6 +4,7 @@
 Nothing here touches a real AWS account. The output shows what an audit run
 produces; the account, users and buckets are invented.
 """
+import argparse
 import json
 import os
 import sys
@@ -40,6 +41,9 @@ def build(session):
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=OUT)
+    out = parser.parse_args().out
     os.environ.update(AWS_ACCESS_KEY_ID="testing", AWS_SECRET_ACCESS_KEY="testing", AWS_DEFAULT_REGION=REGION)
     sys.path.insert(0, str(ROOT / "src"))
     from csca import cli, inventory
@@ -48,9 +52,21 @@ def main() -> int:
         session = boto3.Session(region_name=REGION)
         build(session)
         with patch("csca.cli.boto3.Session", return_value=session):
-            code = cli.main(["audit", "--out", str(OUT)])
-        (OUT / "inventory.json").write_text(json.dumps(inventory.collect(session), indent=2) + "\n")
-    print(f"sample run written to {OUT} (audit exit code {code})")
+            code = cli.main(["audit", "--out", str(out)])
+        if code != 1:
+            raise SystemExit(f"expected a failing audit (exit 1), received {code}")
+        records = json.loads((out / "findings.json").read_text())
+        failures = sorted((r["control_id"], r["resource"]) for r in records if r["status"] != "PASS")
+        expected = sorted([
+            ("IAM.CONSOLE_MFA", "example-admin"), ("IAM.ROOT_MFA", "root"),
+            ("S3.TLS_ONLY", "example-app-data"),
+            *[(f"S3.{control}", "example-public-uploads")
+              for control in ("ENCRYPTION", "PUBLIC_ACCESS_BLOCK", "PUBLIC_ACL", "TLS_ONLY", "VERSIONING")],
+        ])
+        if failures != expected or len(records) != 15 or any(r["status"] == "ERROR" for r in records):
+            raise SystemExit(f"unexpected audit findings: {failures}")
+        (out / "inventory.json").write_text(json.dumps(inventory.collect(session), indent=2) + "\n")
+    print(f"sample run written to {out} (audit exit code {code})")
     return 0
 
 

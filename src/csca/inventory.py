@@ -16,7 +16,9 @@ from csca.checks.s3 import PUBLIC_GROUPS, buckets
 def bucket_entry(s3, name: str) -> dict:
     try:
         block = s3.get_public_access_block(Bucket=name)["PublicAccessBlockConfiguration"]
-    except ClientError:
+    except ClientError as exc:
+        if exc.response["Error"]["Code"] != "NoSuchPublicAccessBlockConfiguration":
+            raise
         block = None
     grants = s3.get_bucket_acl(Bucket=name).get("Grants", [])
     public = any(g.get("Grantee", {}).get("URI") in PUBLIC_GROUPS for g in grants)
@@ -43,7 +45,9 @@ def user_entries(iam, now: datetime) -> list[dict]:
         try:
             iam.get_login_profile(UserName=name)
             console = True
-        except ClientError:
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] != "NoSuchEntity":
+                raise
             console = False
         keys = [{
             "key_suffix": k["AccessKeyId"][-4:],

@@ -1,6 +1,6 @@
 # Controls and evidence
 
-This tool evaluates ten controls in AWS IAM and S3. Each control has one entry in [`src/csca/controls.yaml`](src/csca/controls.yaml); that entry, not the check code, sets the severity and the ISO/IEC 27001:2022 Annex A references. A test fails if an entry is incomplete or cites a control that is not in Annex A.
+This tool evaluates ten AWS IAM and S3 checks mapped to eight distinct Annex A controls. Each control has one entry in [`src/csca/controls.yaml`](src/csca/controls.yaml); that entry, not the check code, sets the severity and the ISO/IEC 27001:2022 Annex A references. A test fails if an entry is incomplete or cites a control that is not in Annex A.
 
 ## Controls
 
@@ -53,6 +53,10 @@ Each `csca audit` run writes to `--out`:
 | `manifest.json` | Tool version, masked account ID, region, services, start and end time, counts, decision, SHA-256 of the three files above |
 
 Access key IDs appear only as their last four characters, and the account ID as its last four digits. The SHA-256 values show whether a file changed after the run; they travel with the files, so they prove integrity, not who produced them.
+
+Run `csca verify examples/sample-run` without credentials to check all three digests, reproduce the decision and counts from the findings, and compare the CSV and summary against the JSON. Use the same control catalogue as the audit. Exit 0 means the bundle is internally consistent, even when the audit decision is fail. Invalid evidence exits 3. Inventory is a separate export outside this manifest.
+
+When account-level public access settings cannot be read, the bucket settings can still establish all four blocks. Otherwise the finding is ERROR. A confirmed missing configuration contributes no blocks. Inventory export stops on denied reads so a downstream policy cannot mistake an unreadable login profile for a user without console access.
 
 ## Out of scope
 
